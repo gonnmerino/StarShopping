@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  xmlns:hx-on="http://www.w3.org/1999/xhtml" layout:decorate="~{layouts/dashboard}">
+
+<head>
+  <title>Dashboard - StarShopping</title>
+</head>
+
+<body>
+
+  <div layout:fragment="content" th:fragment="main-content" class="w-full">
+
+    <form id="settings-form" hx-post="/dashboard/settings" hx-target="#settings-form" hx-swap="outerHTML"
+      hx-on::after-swap="lucide.createIcons()" hx-on::after-request="setTimeout(() => window.location.reload(), 3000)"
+      class="max-w-3xl space-y-6">
+
+      <div class="mb-6">
+        <h2 class="font-syne font-extrabold italic text-4xl text-[#F5F4F0] uppercase tracking-tight">
+          CONFIGURACIÓN
+        </h2>
+        <p class="text-xs text-[#777] mt-1">Ajustes generales de la tienda.</p>
+      </div>
+      <div th:if="${errorMessage}"
+        class="p-4 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4"></i>
+        <span th:text="${errorMessage}"></span>
+      </div>
+      <div th:if="${successMessage}"
+        class="p-4 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-2">
+        <i data-lucide="check-circle" class="w-4 h-4"></i>
+        <span th:text="${successMessage}"></span>
+      </div>
+
+      <div class="bg-[#161519] border border-[#2a2a2e] rounded-2xl p-6 space-y-5">
+
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-[#ccc] uppercase tracking-wide">
+            Nombre de la tienda
+          </label>
+          <input type="text" name="storeName" th:value="${storeName}"
+            class="w-full border border-[#2a2a2e] bg-[#1f1e22] p-3 rounded-xl text-[#F5F4F0] placeholder:text-[#555] focus:ring-2 focus:ring-[#F697BC] focus:outline-none text-sm">
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-[#ccc] uppercase tracking-wide">
+            Descripción corta
+          </label>
+          <input type="text" name="storeDescription" th:value="${storeDescription}"
+            class="w-full border border-[#2a2a2e] bg-[#1f1e22] p-3 rounded-xl text-[#F5F4F0] placeholder:text-[#555] focus:ring-2 focus:ring-[#F697BC] focus:outline-none text-sm">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-[#ccc] uppercase tracking-wide">
+              Color de acento
+            </label>
+            <div class="flex items-center gap-3 bg-[#1f1e22] border border-[#2a2a2e] rounded-xl p-2 px-3">
+              <input type="color" name="accentColor" th:value="${accentColor}"
+                class="w-7 h-7 rounded-lg border-0 cursor-pointer bg-transparent p-0">
+              <span class="text-sm text-[#F5F4F0] font-mono" th:text="${accentColor}">#F697BC</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-[#ccc] uppercase tracking-wide">
+              Tema del sitio
+            </label>
+            <select name="themeMode"
+              class="w-full border border-[#2a2a2e] bg-[#1f1e22] p-3 rounded-xl text-[#F5F4F0] cursor-pointer focus:ring-2 focus:ring-[#F697BC] focus:outline-none text-sm">
+              <option value="DARK" th:selected="${themeMode == 'DARK'}" class="bg-[#1f1e22]">Oscuro (Dark)</option>
+              <option value="LIGHT" th:selected="${themeMode == 'LIGHT'}" class="bg-[#1f1e22]">Claro (Light)</option>
+            </select>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="flex justify-end">
+        <button type="submit"
+          class="flex items-center gap-2 bg-[#F697BC] text-[#0c0b0d] py-3 px-6 rounded-xl hover:bg-[#f5a9c7] transition-all font-semibold text-sm cursor-pointer active:scale-95">
+          Guardar Cambios
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</body>
+
+</html>

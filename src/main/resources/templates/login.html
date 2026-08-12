@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión - StarShopping Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body
+  class="bg-[#0c0b0d] flex flex-col text-[#F5F4F0] min-h-screen flex items-center justify-center p-4 selection:bg-[#F697BC]/20 selection:text-[#F697BC]">
+  <span th:text="${storeName}" class="text-5xl font-extrabold text-[#F5F4F0] uppercase tracking-wider block mb-1">
+  </span>
+  <p class="text-sm text-[#F5F4F0] font-medium mt-1 mb-8">Que otros alaben la novedad, nosotros, la eternidad de lo bien
+    elegido.</p>
+  <div class="w-full max-w-md bg-[#161519] border border-[#2a2a2e] rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+
+
+    <div class="text-center mb-6 relative">
+      <h1 class="text-xl font-bold text-[#F5F4F0] tracking-tight">Inicia Sesion</h1>
+      <p class="text-xs text-[#999] mt-1">Ingresá tus credenciales para acceder</p>
+    </div>
+
+    <div th:if="${errorMessage}"
+      class="mb-5 p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-red-400 text-xs flex items-center gap-2.5">
+      <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-red-400"></i>
+      <span th:text="${errorMessage}">Email o contraseña incorrectos.</span>
+    </div>
+
+    <div th:if="${successMessage}"
+      class="mb-5 p-3 rounded-xl bg-[#F697BC]/10 border border-[#F697BC]/30 text-[#F697BC] text-xs flex items-center gap-2.5">
+      <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 text-[#F697BC]"></i>
+      <span th:text="${successMessage}">Sesión cerrada correctamente.</span>
+    </div>
+
+    <form th:action="@{/login}" method="POST" class="space-y-4 relative">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+      <div>
+        <label for="email" class="block text-[11px] font-semibold uppercase tracking-wider text-[#999] mb-1.5">
+          Correo electrónico
+        </label>
+        <div class="relative">
+          <i data-lucide="mail" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#999]"></i>
+          <input type="email" id="email" name="email" required placeholder="admin@admin.com"
+            class="w-full pl-9 pr-3 py-4 bg-[#0c0b0d] border border-[#2a2a2e] rounded-xl text-[#F5F4F0] placeholder-[#666] text-xs focus:outline-none focus:border-[#F697BC] transition-colors">
+        </div>
+      </div>
+
+      <div>
+        <label for="password" class="block text-[11px] font-semibold uppercase tracking-wider text-[#999] mb-1.5">
+          Contraseña
+        </label>
+        <div class="relative">
+          <i data-lucide="lock" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#999]"></i>
+          <input type="password" id="password" name="password" required placeholder="••••••••"
+            class="w-full pl-9 pr-3 py-4 bg-[#0c0b0d] border border-[#2a2a2e] rounded-xl text-[#F5F4F0] placeholder-[#666] text-xs focus:outline-none focus:border-[#F697BC] transition-colors">
+        </div>
+      </div>
+
+      <button type="submit"
+        class="w-full py-3 bg-[#F697BC] hover:bg-[#f5a9c7] text-[#0c0b0d] text-xs font-semibold rounded-xl shadow-sm transition-all duration-200 ease-out active:scale-95 active:duration-100 active:brightness-90 cursor-pointer flex items-center justify-center gap-2 mt-2">
+        <i data-lucide="log-in" class="w-4 h-4 text-[#0c0b0d]"></i>
+        Iniciar Sesión
+      </button>
+    </form>
+
+    <div class="text-center mt-4">
+      <a th:href="@{/register}" class="text-xs text-[#999] hover:text-[#F697BC] transition-colors">
+        ¿No tenés una cuenta? Registrate aca
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+
+</html>

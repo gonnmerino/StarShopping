@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title th:text="${storeName != null ? storeName + ' | Admin' : 'Admin'}">
+        Admin
+    </title>
+
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.png}">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+
+    <style th:inline="css">
+
+        :root {
+
+            --color-accent: [[${accentColor != null ? accentColor : '#F697BC'}]];
+
+            --bg-main: #0c0b0d;
+            --bg-card: #161519;
+            --bg-input: #1f1e22;
+
+            --border-color: #2a2a2e;
+
+            --text-primary: #F5F4F0;
+            --text-secondary: #999999;
+        }
+
+
+        body.light-mode {
+
+            --bg-main: #f4f4f5;
+            --bg-card: #ffffff;
+            --bg-input: #e4e4e7;
+
+            --border-color: #d4d4d8;
+
+            --text-primary: #18181b;
+            --text-secondary: #71717a;
+        }
+
+
+    </style>
+
+
+    <script>
+
+        tailwind.config = {
+
+            theme: {
+
+                extend: {
+
+                    colors: {
+
+                        accent: "var(--color-accent)",
+
+                        main: "var(--bg-main)",
+
+                        card: "var(--bg-card)",
+
+                        input: "var(--bg-input)",
+
+                        border: "var(--border-color)",
+
+                        primary: "var(--text-primary)",
+
+                        secondary: "var(--text-secondary)"
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+    </script>
+
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+        });
+
+
+        document.addEventListener("htmx:load", () => {
+            lucide.createIcons();
+        });
+
+
+        document.addEventListener('htmx:configRequest', (event) => {
+
+            const csrfToken =
+                document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+
+            const csrfHeader =
+                document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+
+            if (csrfToken && csrfHeader) {
+
+                event.detail.headers[csrfHeader] = csrfToken;
+
+            }
+
+        });
+
+
+    </script>
+
+
+</head>
+
+
+<body
+        class="h-screen overflow-hidden flex flex-col bg-main text-primary"
+        th:classappend="${themeMode == 'LIGHT' ? 'light-mode' : ''}">
+
+
+<div
+        class="flex flex-1 min-h-0 selection:bg-[var(--color-accent)]/20 selection:text-[var(--color-accent)]">
+
+
+    <aside th:replace="~{fragments/aside :: aside}">
+    </aside>
+
+
+    <main
+            id="main-content"
+            class="flex-1 min-h-0 overflow-y-auto p-6 bg-main">
+
+
+        <div layout:fragment="content">
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

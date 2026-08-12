@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layouts/dashboard}">
+
+<head>
+  <title th:text="|Panel de Control - ${storeName}|"></title>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+  <div id="main-content" layout:fragment="content" th:fragment="main-content" class="w-full">
+    <div id="modal-container"></div>
+    <div class="w-full space-y-6">
+      <div>
+        <h2 class="font-syne font-extrabold italic subpixel-antialiased text-7xl tracking-tight text-[#F5F4F0]">
+          CARACTERÍSTICAS
+        </h2>
+        <p class="text-xs text-[#777] mt-1">Gestioná los atributos y especificaciones globales para tu catálogo.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+
+        <section class="bg-[#161519] rounded-2xl border border-[#2a2a2e] p-6 space-y-4 lg:col-span-2">
+          <div class="flex items-center justify-between border-b border-[#2a2a2e] pb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-[#1f1e22] border border-[#2a2a2e] flex items-center justify-center">
+                <i data-lucide="sliders" class="w-4 h-4 text-[#F697BC]"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-[#F5F4F0]">Características creadas</h3>
+                <p class="text-xs text-[#777]"
+                  th:text="${attributes != null ? attributes.size() + ' registradas' : '0 registradas'}">0 registradas
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#2a2a2e] text-[10px] uppercase tracking-wider text-[#777]">
+                  <th class="py-3 px-4 font-semibold">Nombre</th>
+                  <th class="py-3 px-4 font-semibold">Tipo</th>
+                  <th class="py-3 px-4 font-semibold">Detalle / Opciones</th>
+                  <th class="py-3 px-4 font-semibold text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#2a2a2e]">
+                <tr th:each="attr : ${attributes}" class="group hover:bg-[#1f1e22]/50 transition-colors">
+                  <td class="py-3.5 px-4">
+                    <span class="text-sm font-medium text-[#F5F4F0]" th:text="${attr.name}">Marca</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span
+                      class="inline-flex items-center text-[10px] font-semibold tracking-wider uppercase text-[#999] bg-[#1f1e22] border border-[#2a2a2e] rounded-md px-2 py-0.5"
+                      th:text="${attr.valueType.displayName}">
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span th:if="${attr.unitSymbol != null and !#strings.isEmpty(attr.unitSymbol)}"
+                      class="text-xs text-[#aaa]" th:text="'Unidad: ' + ${attr.unitSymbol}">
+                    </span>
+
+                    <div th:if="${attr.options != null and !#lists.isEmpty(attr.options)}" class="flex flex-wrap gap-1">
+                      <span th:each="opt : ${attr.options}"
+                        class="text-[10px] bg-[#1f1e22] border border-[#2a2a2e] text-[#ccc] px-2 py-0.5 rounded-md"
+                        th:text="${opt.name}">
+                      </span>
+                    </div>
+
+                    <span th:if="${attr.unitSymbol == null and (attr.options == null or #lists.isEmpty(attr.options))}"
+                      class="text-xs text-[#555]">
+                      Sin especificación adicional
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a th:href="@{/dashboard/characteristics/{id}/edit(id=${attr.id})}"
+                      th:attr="hx-get=@{/dashboard/characteristics/{id}/edit(id=${attr.id})}" hx-target="#main-content"
+                      hx-swap="innerHTML"
+                      class="p-2 text-[#777] hover:text-[#F697BC] hover:bg-[#1f1e22] rounded-lg transition-all cursor-pointer inline-flex items-center gap-1 text-xs"
+                      title="Editar característica">
+                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </a>
+                    <button type="button"
+                      th:attr="hx-get=@{/dashboard/characteristics/{id}/delete-modal(id=${attr.id})}"
+                      hx-target="#modal-container" hx-swap="innerHTML"
+                      class="p-2 text-[#777] hover:text-red-400 rounded-lg hover:bg-[#1f1e22] transition-all cursor-pointer"
+                      title="Eliminar característica">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(attributes)}">
+                  <td colspan="4" class="py-8 text-center text-sm text-[#555]">
+                    No hay características creadas todavía.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div th:if="${attributesPage.totalPages > 1}"
+            class="flex items-center justify-between pt-4 mt-4 border-t border-[#2a2a2e]">
+
+            <span class="text-xs text-[#777]">
+              Página <strong class="text-[#F5F4F0]" th:text="${attributesPage.number + 1}">1</strong> de <strong
+                class="text-[#F5F4F0]" th:text="${attributesPage.totalPages}">1</strong>
+            </span>
+
+            <div class="flex items-center gap-2">
+              <button th:disabled="${!attributesPage.hasPrevious()}"
+                th:attr="hx-get=@{/dashboard/characteristics(page=${attributesPage.number - 1})}"
+                hx-target="#main-content" hx-swap="innerHTML"
+                class="px-3 py-1.5 rounded-lg border border-[#2a2a2e] bg-[#1f1e22] text-xs font-medium text-[#aaa] hover:text-[#F5F4F0] hover:bg-[#2a2a2e] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                Anterior
+              </button>
+
+              <button th:disabled="${!attributesPage.hasNext()}"
+                th:attr="hx-get=@{/dashboard/characteristics(page=${attributesPage.number + 1})}"
+                hx-target="#main-content" hx-swap="innerHTML"
+                class="px-3 py-1.5 rounded-lg border border-[#2a2a2e] bg-[#1f1e22] text-xs font-medium text-[#aaa] hover:text-[#F5F4F0] hover:bg-[#2a2a2e] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer">
+                Siguiente
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="bg-[#161519] rounded-2xl border border-[#2a2a2e] p-6 space-y-6 lg:col-span-1">
+          <div class="flex items-center gap-2.5 border-b border-[#2a2a2e] pb-4">
+            <div class="w-8 h-8 rounded-lg bg-[#1f1e22] border border-[#2a2a2e] flex items-center justify-center">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-[#F697BC]"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-[#F5F4F0]">Crea nueva característica</h3>
+              <p class="text-xs text-[#777]">Definí un atributo reutilizable.</p>
+            </div>
+          </div>
+
+          <form th:action="@{/dashboard/characteristics/create}" th:object="${attributeForm}" method="POST"
+            hx-post="/dashboard/characteristics/create" hx-target="#main-content" hx-swap="innerHTML" class="space-y-5">
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-[#ccc] uppercase tracking-wide">
+                Nombre de la característica
+              </label>
+              <input type="text" th:field="*{name}" placeholder="Ej: Material, Voltaje, Capacidad..."
+                class="w-full border border-[#2a2a2e] bg-[#1f1e22] p-3 rounded-xl text-[#F5F4F0] placeholder:text-[#555] focus:ring-2 focus:ring-[#F697BC] focus:outline-none transition-all text-sm">
+            </div>
+
+            <div class="space-y-3">
+              <label class="block text-xs font-semibold text-[#ccc] uppercase tracking-wide">
+                Selecciona el tipo que usarás
+              </label>
+              <div class="space-y-2.5">
+
+                <label
+                  class="flex items-start gap-3 p-3.5 bg-[#1f1e22] border border-[#2a2a2e] rounded-xl cursor-pointer hover:border-[#3a3a3e] transition-all has-[:checked]:border-[#F697BC] has-[:checked]:bg-[#1f1e22]">
+                  <input type="radio" th:field="*{type}" value="TEXT" class="mt-0.5 accent-[#F697BC]"
+                    hx-get="/dashboard/characteristics/type-fields" hx-target="#dynamic-fields-container"
+                    hx-swap="innerHTML">
+                  <div class="space-y-0.5">
+                    <span class="block text-xs font-bold text-[#F5F4F0]">Texto único</span>
+                    <span class="block text-[11px] text-[#777] leading-tight">Ideal para especificar texto libre en el
+                      menu de creación de producto.</span>
+                  </div>
+                </label>
+
+                <label
+                  class="flex items-start gap-3 p-3.5 bg-[#1f1e22] border border-[#2a2a2e] rounded-xl cursor-pointer hover:border-[#3a3a3e] transition-all has-[:checked]:border-[#F697BC] has-[:checked]:bg-[#1f1e22]">
+                  <input type="radio" th:field="*{type}" value="DECIMAL" class="mt-0.5 accent-[#F697BC]"
+                    hx-get="/dashboard/characteristics/type-fields" hx-target="#dynamic-fields-container"
+                    hx-swap="innerHTML">
+                  <div class="space-y-0.5">
+                    <span class="block text-xs font-bold text-[#F5F4F0]">Unidad o Decimal</span>
+                    <span class="block text-[11px] text-[#777] leading-tight">Si vas a hacer uso de números o medidas
+                      físicas.</span>
+                  </div>
+                </label>
+
+                <label
+                  class="flex items-start gap-3 p-3.5 bg-[#1f1e22] border border-[#2a2a2e] rounded-xl cursor-pointer hover:border-[#3a3a3e] transition-all has-[:checked]:border-[#F697BC] has-[:checked]:bg-[#1f1e22]">
+                  <input type="radio" th:field="*{type}" value="OPTIONAL" class="mt-0.5 accent-[#F697BC]"
+                    hx-get="/dashboard/characteristics/type-fields" hx-target="#dynamic-fields-container"
+                    hx-swap="innerHTML">
+                  <div class="space-y-0.5">
+                    <span class="block text-xs font-bold text-[#F5F4F0]">Variedad de Opciones</span>
+                    <span class="block text-[11px] text-[#777] leading-tight">Ideal para atributos con valores fijos
+                      repetibles (ej: Talles, Materiales, Marcas).</span>
+                  </div>
+                </label>
+
+              </div>
+            </div>
+
+            <div id="dynamic-fields-container"></div>
+
+            <div th:if="${errorMessage}"
+              class="p-4 mt-0 text-xs w-full text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-between">
+              <span th:text="${errorMessage}"></span>
+            </div>
+
+            <button type="submit"
+              class="w-full flex items-center justify-center gap-2 transition-all duration-200 ease-out active:scale-95 bg-[#F697BC] text-[#0c0b0d] py-3 px-4 rounded-xl hover:bg-[#f5a9c7] cursor-pointer font-semibold text-sm shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Guardar categoría
+            </button>
+          </form>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <div th:fragment="decimal-field" th:object="${attributeForm}" class="space-y-2 pt-1 border-t border-[#2a2a2e]">
+    <label class="block mt-2 text-xs font-semibold text-[#ccc] uppercase tracking-wide">
+      Unidad de Medida / Símbolo
+    </label>
+    <input type="text" th:field="*{unitSymbol}" placeholder="Ej: V, W, Hz, GHz, GB, cm, Kg"
+      class="w-full border border-[#2a2a2e] bg-[#1f1e22] p-3 rounded-xl text-[#F5F4F0] placeholder:text-[#555] focus:ring-2 focus:ring-[#F697BC] focus:outline-none transition-all text-sm">
+    <p class="text-xs text-[#777]">Símbolo opcional que acompañará al valor numérico.</p>
+  </div>
+
+  <div th:fragment="text-field" th:object="${attributeForm}" class="space-y-2 pt-1 border-t border-[#2a2a2e]">
+  </div>
+
+  <div th:fragment="optional-field" th:object="${attributeForm}" class="space-y-2 pt-1 border-t border-[#2a2a2e]">
+    <label class="block mt-2 text-xs font-semibold text-[#ccc] uppercase tracking-wide">
+      Opciones (separadas por coma)
+    </label>
+    <input type="text" th:field="*{rawData}" placeholder="Ej: Rojo, Verde, Negro"
+      class="w-full border border-[#2a2a2e] bg-[#1f1e22] p-3 rounded-xl text-[#F5F4F0] placeholder:text-[#555] focus:ring-2 focus:ring-[#F697BC] focus:outline-none transition-all text-sm">
+    <p class="text-sm text-yellow-400">Escribí las opciones separadas por comas para crearlas.</p>
+  </div>
+
+  <div th:fragment="empty-field"></div>
+
+  <div th:fragment="delete-characteristics-modal"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div class="bg-[#161519] rounded-xl w-full max-w-md p-6 shadow-2xl relative border border-[#2a2a2e]">
+
+      <div class="flex items-center justify-between pb-4">
+        <h3 class="text-base font-semibold text-[#F5F4F0] flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400"></i>
+          Eliminar Caracteristica
+        </h3>
+        <button type="button" onclick="document.getElementById('modal-container').innerHTML = ''"
+          class="text-[#777] hover:text-[#F5F4F0] cursor-pointer transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="py-4">
+        <p class="text-sm text-[#aaa]">
+          ¿Estás seguro de que querés eliminar la categoría <strong class="text-[#F5F4F0]"
+            th:text="${attribute.name}"></strong>?
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" onclick="document.getElementById('modal-container').innerHTML = ''"
+          class="px-4 py-2 text-xs font-medium text-[#aaa] hover:text-[#F5F4F0] bg-[#1f1e22] hover:bg-[#2a2a2e] border border-[#2a2a2e] rounded-lg transition-colors cursor-pointer">
+          Cancelar
+        </button>
+
+        <form th:action="@{/dashboard/characteristics/{id}/delete(id=${attribute.id})}"
+          th:attr="hx-post=@{/dashboard/characteristics/{id}/delete(id=${attribute.id})}" hx-target="#main-content"
+          hx-swap="innerHTML" method="POST" class="inline">
+          <button type="submit"
+            class="px-4 py-2 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer">
+            Sí, eliminar
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <script th:inline="none">
+    function renderIcons() {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", renderIcons);
+    document.addEventListener("htmx:afterSwap", renderIcons);
+  </script>
+</body>
+
+</html>

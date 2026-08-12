@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layouts/dashboard}">
+
+<head>
+  <title th:text="|Panel de Control - ${storeName}|"></title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+  <div layout:fragment="content" th:fragment="main-content" class="w-full">
+
+    <div id="modal-container"></div>
+
+    <div class="w-full space-y-8">
+
+      <div>
+        <h2 class="font-syne font-extrabold italic subpixel-antialiased text-7xl tracking-tight text-[#F5F4F0]">
+          CATEGORÍAS
+        </h2>
+        <p class="text-xs text-[#777] mt-1">Organizá y gestioná las categorías de tu catálogo.</p>
+      </div>
+
+      <div th:if="${errorMessage}"
+        class="p-4 text-xs w-fit text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span th:text="${errorMessage}"></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <section class="bg-[#161519] rounded-2xl border border-[#2a2a2e] p-6 space-y-4 lg:col-span-2">
+
+          <div class="flex items-center justify-between border-b border-[#2a2a2e] pb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-[#1f1e22] border border-[#2a2a2e] flex items-center justify-center">
+                <i data-lucide="folder" class="w-4 h-4 text-[#F697BC]"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-[#F5F4F0]">Categorías existentes</h3>
+                <p class="text-xs text-[#777]"
+                  th:text="${categoriesPage != null ? categoriesPage.totalElements + ' registradas' : '0 registradas'}">
+                  0 registradas</p>
+              </div>
+            </div>
+          </div>
+
+          <div th:if="${!categoriesPage.empty}" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#2a2a2e] text-[11px] uppercase tracking-wider text-[#777]">
+                  <th class="py-3 px-4 font-semibold">Nombre</th>
+                  <th class="py-3 px-4 font-semibold text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#2a2a2e]">
+                <tr th:each="category : ${categories}" class="group hover:bg-[#1f1e22]/50 transition-colors">
+                  <td class="py-3.5 px-4">
+                    <span class="text-sm font-medium text-[#F5F4F0]" th:text="${category.name}">Categoría</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a th:href="@{/dashboard/categories/{id}/edit(id=${category.id})}"
+                      th:attr="hx-get=@{/dashboard/categories/{id}/edit(id=${category.id})}" hx-target="#main-content"
+                      hx-swap="innerHTML"
+                      class="p-2 text-[#777] hover:text-[#F697BC] hover:bg-[#1f1e22] rounded-lg transition-all cursor-pointer inline-flex items-center gap-1 text-xs"
+                      title="Editar Categoría">
+                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </a>
+                    <button type="button" th:attr="hx-get=@{/dashboard/categories/{id}/delete-modal(id=${category.id})}"
+                      hx-target="#modal-container" hx-swap="innerHTML"
+                      class="p-2 text-[#777] hover:text-red-400 rounded-lg hover:bg-[#1f1e22] transition-all cursor-pointer"
+                      title="Eliminar categoría">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div th:if="${categoriesPage.empty}" class="py-12 flex flex-col items-center justify-center gap-2">
+            <p class="text-sm text-[#555]">No hay categorias creadas todavia.</p>
+          </div>
+
+          <div th:if="${categoriesPage.totalPages > 1}"
+            class="flex items-center justify-between pt-4 mt-4 border-t border-[#2a2a2e]">
+            <span class="text-xs text-[#777]">
+              Página <strong class="text-[#F5F4F0]" th:text="${categoriesPage.number + 1}">1</strong> de <strong
+                class="text-[#F5F4F0]" th:text="${categoriesPage.totalPages}">1</strong>
+            </span>
+
+            <div class="flex items-center gap-2">
+              <button th:disabled="${!categoriesPage.hasPrevious()}"
+                th:attr="hx-get=@{/dashboard/categories(page=${categoriesPage.number - 1})}" hx-target="#main-content"
+                hx-swap="innerHTML"
+                class="px-3 py-1.5 rounded-lg border border-[#2a2a2e] bg-[#1f1e22] text-xs font-medium text-[#aaa] hover:text-[#F5F4F0] hover:bg-[#2a2a2e] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                Anterior
+              </button>
+
+              <button th:disabled="${!categoriesPage.hasNext()}"
+                th:attr="hx-get=@{/dashboard/categories(page=${categoriesPage.number + 1})}" hx-target="#main-content"
+                hx-swap="innerHTML"
+                class="px-3 py-1.5 rounded-lg border border-[#2a2a2e] bg-[#1f1e22] text-xs font-medium text-[#aaa] hover:text-[#F5F4F0] hover:bg-[#2a2a2e] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer">
+                Siguiente
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+        </section>
+
+        <section class="bg-[#161519] rounded-2xl border border-[#2a2a2e] p-6 space-y-5 lg:col-span-1">
+          <div class="flex items-center gap-2.5 border-b border-[#2a2a2e] pb-4">
+            <div class="w-8 h-8 rounded-lg bg-[#1f1e22] border border-[#2a2a2e] flex items-center justify-center">
+              <i data-lucide="folder-plus" class="w-4 h-4 text-[#F697BC]"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-[#F5F4F0]">Nueva Categoría</h3>
+              <p class="text-xs text-[#777]">Creá una categoría en un paso.</p>
+            </div>
+          </div>
+
+          <form th:action="@{/dashboard/categories/create}" th:object="${categoryForm}" method="POST" class="space-y-4">
+
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-[#ccc] uppercase tracking-wide">
+                Nombre de la categoría
+              </label>
+              <input type="text" th:field="*{name}" placeholder="Ej: Indumentaria, Calzado..." required
+                class="w-full border border-[#2a2a2e] bg-[#1f1e22] p-3 rounded-xl text-[#F5F4F0] placeholder:text-[#555] focus:ring-2 focus:ring-[#F697BC] focus:outline-none transition-all text-sm">
+            </div>
+
+            <button type="submit"
+              class="w-full flex items-center justify-center gap-2 transition-all duration-200 ease-out active:scale-95 bg-[#F697BC] text-[#0c0b0d] py-3 px-4 rounded-xl hover:bg-[#f5a9c7] cursor-pointer font-semibold text-sm shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Guardar categoría
+            </button>
+          </form>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <div th:fragment="delete-category-modal"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div class="bg-[#161519] rounded-xl w-full max-w-md p-6 shadow-2xl relative border border-[#2a2a2e]">
+
+      <div class="flex items-center justify-between pb-4">
+        <h3 class="text-base font-semibold text-[#F5F4F0] flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400"></i>
+          Eliminar Categoría
+        </h3>
+        <button type="button" onclick="document.getElementById('modal-container').innerHTML = ''"
+          class="text-[#777] hover:text-[#F5F4F0] cursor-pointer transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="py-4">
+        <p class="text-sm text-[#aaa]">
+          ¿Estás seguro de que querés eliminar la categoría <strong class="text-[#F5F4F0]"
+            th:text="${category.name}"></strong>?
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" onclick="document.getElementById('modal-container').innerHTML = ''"
+          class="px-4 py-2 text-xs font-medium text-[#aaa] hover:text-[#F5F4F0] bg-[#1f1e22] hover:bg-[#2a2a2e] border border-[#2a2a2e] rounded-lg transition-colors cursor-pointer">
+          Cancelar
+        </button>
+
+        <form th:action="@{/dashboard/categories/{id}/delete(id=${category.id})}" method="POST" class="inline">
+          <button type="submit"
+            class="px-4 py-2 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer">
+            Sí, eliminar
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function renderIcons() {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", renderIcons);
+    document.addEventListener("htmx:afterSwap", renderIcons);
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layouts/dashboard}" xmlns:hx-on="http://www.w3.org/1999/xhtml">
+
+<head>
+  <title th:text="|Panel de Control - ${storeName}|"></title>
+</head>
+
+<body>
+
+  <div layout:fragment="content">
+
+    <div id="modal-container"></div>
+
+    <div id="products-container" class="mx-auto">
+
+      <div class="flex flex-col items-end justify-between mb-6">
+        <h2 class="font-syne font-extrabold mr-auto italic text-7xl tracking-tight text-[#F5F4F0]">PRODUCTOS</h2>
+        <p class="text-xs text-[#777] mr-auto mt-1">Listado de productos, visualiza y edita tus productos.</p>
+      </div>
+
+      <section class="bg-[#161519] rounded-2xl border border-[#2a2a2e] overflow-hidden">
+
+        <div class="flex items-center gap-2.5 px-5 py-4 border-b border-[#2a2a2e]">
+          <div class="w-8 h-8 rounded-lg bg-[#1f1e22] border border-[#2a2a2e] flex items-center justify-center">
+            <i data-lucide="package" class="w-4 h-4 text-[#F697BC]"></i>
+          </div>
+          <div>
+            <h3
+              th:text="'Productos: (' + (${productPage != null ? productPage.totalElements : #lists.size(products)}) + ')'"
+              class="text-sm font-bold text-[#F5F4F0]">
+            </h3>
+            <p class="text-xs text-[#777]">Expandí cada producto para ver y editar sus variantes.</p>
+          </div>
+          <div class="ml-auto relative">
+            <i data-lucide="search"
+              class="w-3.5 h-3.5 text-[#555] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" placeholder="Buscar producto..."
+              class="pl-8 pr-3 py-1.5 bg-[#1f1e22] border border-[#2a2a2e] rounded-lg text-xs text-[#F5F4F0] placeholder:text-[#555] focus:outline-none focus:ring-2 focus:ring-[#F697BC]/30 w-48 transition-all" />
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="border-b border-[#2a2a2e]">
+                <th class="w-10 px-4 py-3"></th>
+                <th
+                  class="px-4 py-3 text-left text-[10px] font-semibold text-[#777] uppercase tracking-wider min-w-[220px]">
+                  Nombre</th>
+                <th
+                  class="px-4 py-3 text-left text-[10px] font-semibold text-[#777] uppercase tracking-wider min-w-[130px]">
+                  Categoría</th>
+                <th
+                  class="px-4 py-3 text-left text-[10px] font-semibold text-[#777] uppercase tracking-wider min-w-[100px]">
+                  Cant. Variantes</th>
+                <th
+                  class="px-4 py-3 text-left text-[10px] font-semibold text-[#777] uppercase tracking-wider min-w-[90px]">
+                  Estado</th>
+                <th class="px-4 py-3 w-20 text-right text-[10px] font-semibold text-[#777] uppercase tracking-wider">
+                  Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <th:block th:each="product : ${products}">
+
+                <tr th:onclick="|toggleAccordion('${product.id}')|"
+                  class="border-b border-[#2a2a2e] hover:bg-[#1a191d] transition-colors cursor-pointer group">
+                  <td class="px-4 py-3 w-10">
+                    <div
+                      class="w-6 h-6 flex items-center justify-center rounded-md group-hover:bg-[#2a2a2e] transition-colors">
+                      <i th:id="'icon-' + ${product.id}" data-lucide="chevron-right"
+                        class="w-3.5 h-3.5 text-[#555] transition-transform duration-200"></i>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-2.5">
+                      <span th:text="${product.name}" class="text-[13px] font-semibold text-[#F5F4F0]"></span>
+                    </div>
+                  </td>
+                  <td th:text="${product.categoriesNames}" class="px-4 py-3 text-[13px] text-[#aaa]"></td>
+                  <td class="px-4 py-3">
+                    <span th:text="${product.variantsCount}"
+                      class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#999] bg-[#1f1e22] border border-[#2a2a2e] rounded-full px-2 py-0.5">
+                    </span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span th:text="${product.productStatusNormalize}"
+                      th:classappend="${product.publicationStatus.name() == 'PUBLISHED' ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20' : 'text-amber-400 bg-amber-400/10 border-amber-400/20' }"
+                      class="inline-flex items-center text-[11px] font-semibold border rounded-full px-2.5 py-0.5">
+                    </span>
+                  </td>
+                  <td class="px-4 py-3" onclick="event.stopPropagation()">
+                    <div class="flex items-center justify-end gap-1">
+                      <a th:href="@{/dashboard/products/{id}/edit(id=${product.id})}" title="Editar producto"
+                        class="p-1.5 rounded-lg text-[#666] hover:text-[#F697BC] hover:bg-[#1f1e22] transition-all cursor-pointer inline-flex">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </a>
+                      <button th:attr="hx-get=@{/dashboard/products/{id}/delete-modal-product(id=${product.id})}"
+                        hx-target="#modal-container" hx-swap="innerHTML" title="Eliminar producto"
+                        class="p-1.5 rounded-lg text-[#555] hover:text-red-400 hover:bg-[#161519] transition-all cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr th:id="'variants-' + ${product.id}" class="hidden border-b border-[#2a2a2e]">
+                  <td colspan="6" class="p-0 bg-[#0f0e11]">
+                    <table class="w-full border-collapse">
+                      <thead>
+                        <tr class="border-b border-[#2a2a2e]/60">
+                          <th class="w-10 pl-10 pr-4 py-2"></th>
+                          <th
+                            class="px-4 py-2 text-left text-[10px] font-semibold text-[#555] uppercase tracking-wider">
+                            Variante</th>
+                          <th
+                            class="px-4 py-2 text-left text-[10px] font-semibold text-[#555] uppercase tracking-wider">
+                            Precio</th>
+                          <th
+                            class="px-4 py-2 text-left text-[10px] font-semibold text-[#555] uppercase tracking-wider">
+                            Stock</th>
+                          <th
+                            class="px-4 py-2 text-left text-[10px] font-semibold text-[#555] uppercase tracking-wider">
+                            Cod. Sku</th>
+                          <th
+                            class="px-4 py-2 text-left text-[10px] font-semibold text-[#555] uppercase tracking-wider">
+                            Estado de Variante</th>
+                          <th
+                            class="px-4 py-2 text-left text-[10px] font-semibold text-[#555] uppercase tracking-wider">
+                            Caracteristicas</th>
+                          <th
+                            class="px-4 py-2 text-left text-[10px] font-semibold text-[#555] uppercase tracking-wider">
+                            Imagenes</th>
+                          <th
+                            class="px-4 py-2 w-16 text-right text-[10px] font-semibold text-[#555] uppercase tracking-wider">
+                            Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr th:each="variant, iterStat : ${product.variants}"
+                          class="border-b border-[#2a2a2e]/40 hover:bg-[#141318] transition-colors">
+                          <td class="pl-10 pr-4 py-2.5 w-10"></td>
+                          <td class="px-4 py-2.5">
+                            <div class="flex items-center gap-2">
+                              <span th:text="${iterStat.count}"
+                                class="inline-flex mb-auto items-center gap-1 text-[10px] font-semibold text-[#888] bg-[#161519] border border-[#2a2a2e] rounded-full px-2 py-0.5">
+                                <i data-lucide="layers" class="w-2 h-2 text-[#F697BC]"></i>
+                              </span>
+                              <div class="flex flex-col gap-1">
+                                <span th:text="${variant.name}" class="text-xs font-semibold text-[#ccc]"></span>
+                                <span th:text="${variant.description}"
+                                  class="text-xs text-[#aaa] line-clamp-2 break-words max-w-xs"></span>
+                              </div>
+                            </div>
+                          </td>
+                          <td th:text="'$ ' + ${variant.price}" class="px-4 py-2.5 text-xs text-[#ccc]"></td>
+                          <td class="px-4 py-2.5">
+                            <span th:text="${variant.stock}" class="text-xs font-semibold text-[#ccc]"></span>
+                          </td>
+                          <td class="px-4 py-2.5">
+                            <span th:text="${variant.sku}" class="text-xs font-semibold text-[#ccc]"></span>
+                          </td>
+                          <td class="px-4 py-2.5">
+                            <span th:text="${variant.variantStatusNormalize}"
+                              th:classappend="${variant.publicationStatus.name() == 'PUBLISHED' ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20' : 'text-amber-400 bg-amber-400/10 border-amber-400/20' }"
+                              class="inline-flex items-center text-xs font-semibold border rounded-full px-2.5 py-0.5">
+                            </span>
+                          </td>
+
+                          <td class="px-4 py-2.5">
+                            <div class="flex flex-row flex-wrap gap-1 items-center">
+                              <th:block th:each="attrVal : ${variant.productsAttributes}">
+                                <span
+                                  class="inline-flex items-center text-xs bg-[#1f1e22] border border-[#2a2a2e] px-2 py-0.5 rounded-md whitespace-nowrap">
+                                  <strong class="text-[#777] mr-1 font-semibold"
+                                    th:text="${attrVal.attribute.name} + ':'">Atributo:</strong>
+                                  <span class="text-[#F5F4F0] font-medium"
+                                    th:text="${attrVal.formattedValue}">Valor</span>
+                                </span>
+                              </th:block>
+                              <span th:if="${#lists.isEmpty(variant.productsAttributes)}"
+                                class="text-sm text-[#555] italic">
+                                Sin características
+                              </span>
+                            </div>
+                          </td>
+
+                          <!-- SECCIÓN DE IMÁGENES CORREGIDA -->
+                          <td class="px-4 py-2.5">
+                            <div class="flex items-center gap-1.5"
+                              th:with="imgList=${variant.productsImages != null ? #lists.toList(variant.productsImages) : #lists.emptyList()}">
+
+                              <th:block th:each="pi, iterStat : ${imgList}" th:if="${iterStat.index < 3}">
+                                <div
+                                  class="relative w-10 h-10 rounded-lg bg-[#1a191d] border overflow-hidden flex-shrink-0 group"
+                                  th:classappend="${iterStat.first ? 'border-[#F697BC]/50' : 'border-[#2a2a2e]'}">
+                                  <img th:if="${pi != null and pi.image != null and pi.image.url != null}"
+                                    th:src="@{${pi.image.url}}" th:alt="${variant.name}"
+                                    class="w-full h-full object-cover" />
+                                </div>
+                              </th:block>
+
+                              <span th:if="${#lists.size(imgList) > 3}" th:text="'+' + (${#lists.size(imgList)} - 3)"
+                                class="inline-flex items-center justify-center w-7 h-7 text-[10px] font-semibold text-[#888] bg-[#1f1e22] border border-[#2a2a2e] rounded-lg">
+                                +2
+                              </span>
+
+                              <div th:if="${#lists.isEmpty(imgList)}"
+                                class="w-7 h-7 rounded-lg bg-[#1f1e22] border border-[#2a2a2e] flex items-center justify-center"
+                                title="Sin imágenes">
+                                <i data-lucide="image-off" class="w-3.5 h-3.5 text-[#444]"></i>
+                              </div>
+
+                            </div>
+                          </td>
+
+                          <td class="px-4 py-2.5">
+                            <div class="flex items-center justify-end gap-1">
+                              <button
+                                th:attr="hx-get=@{/dashboard/products/{id}/delete-modal-variant(id=${variant.id})}"
+                                hx-target="#modal-container" hx-swap="innerHTML" title="Eliminar variante"
+                                class="p-1.5 rounded-lg text-[#555] hover:text-red-400 hover:bg-[#161519] transition-all cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+
+              </th:block>
+            </tbody>
+          </table>
+        </div>
+
+        <div th:if="${#lists.isEmpty(products)}" class="py-16 flex flex-col items-center justify-center gap-3">
+          <p class="text-sm text-[#555]">No hay productos todavia.</p>
+        </div>
+
+        <div th:if="${totalPages > 1}"
+          class="flex items-center justify-between px-5 py-4 border-t border-[#2a2a2e] bg-[#161519]">
+
+          <div class="text-xs text-[#777]">
+            Mostrando página <span class="font-semibold text-[#F5F4F0]" th:text="${currentPage + 1}">1</span> de
+            <span class="font-semibold text-[#F5F4F0]" th:text="${totalPages}">1</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+
+            <button th:disabled="${currentPage == 0}" th:hx-get="@{/dashboard/products(page=${currentPage - 1})}"
+              hx-target="#products-container" hx-swap="outerHTML"
+              class="px-3 py-1.5 rounded-lg border border-[#2a2a2e] text-xs font-semibold text-[#aaa] hover:text-[#F5F4F0] hover:bg-[#1f1e22] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              Anterior
+            </button>
+
+            <div class="flex items-center gap-1">
+              <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <button th:hx-get="@{/dashboard/products(page=${i})}" hx-target="#products-container"
+                  hx-swap="outerHTML" th:text="${i + 1}"
+                  th:classappend="${i == currentPage ? 'bg-[#F697BC] text-[#0c0b0d] font-bold border-[#F697BC]' : 'bg-[#1f1e22] text-[#aaa] border-[#2a2a2e] hover:text-[#F5F4F0]'}"
+                  class="w-7 h-7 rounded-lg border text-xs flex items-center justify-center transition-all cursor-pointer">
+                </button>
+              </th:block>
+            </div>
+
+            <button th:disabled="${currentPage + 1 == totalPages}"
+              th:hx-get="@{/dashboard/products(page=${currentPage + 1})}" hx-target="#products-container"
+              hx-swap="outerHTML"
+              class="px-3 py-1.5 rounded-lg border border-[#2a2a2e] text-xs font-semibold text-[#aaa] hover:text-[#F5F4F0] hover:bg-[#1f1e22] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center gap-1 cursor-pointer">
+              Siguiente
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+
+          </div>
+        </div>
+
+      </section>
+
+      <script>
+        function toggleAccordion(productId) {
+          const row = document.getElementById('variants-' + productId);
+          const icon = document.getElementById('icon-' + productId);
+
+          if (row) {
+            row.classList.toggle('hidden');
+          }
+          if (icon) {
+            icon.classList.toggle('rotate-90');
+          }
+        }
+      </script>
+    </div>
+  </div>
+
+  <div th:fragment="delete-product-modal"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div class="bg-[#161519] rounded-xl w-full max-w-md p-6 shadow-2xl relative">
+
+      <div class="flex items-center justify-between pb-4">
+        <h3 class="text-base font-semibold text-[#F5F4F0] flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400"></i>
+          Eliminar Producto
+        </h3>
+        <button type="button" onclick="document.getElementById('modal-container').innerHTML = ''"
+          class="text-[#777] hover:text-[#F5F4F0] cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div>
+        <p class="text-sm text-[#aaa]">
+          ¿Estás seguro de que querés eliminar el producto <strong class="text-[#F5F4F0]"
+            th:text="${product.name}"></strong> y sus variantes? <br>
+        </p>
+        <p class="text-xs text-[#777] mt-1">
+          Esta acción se puede deshacer desde la Papelera.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4">
+        <button type="button" onclick="document.getElementById('modal-container').innerHTML = ''"
+          class="px-4 py-2 text-xs font-medium text-[#aaa] hover:text-[#F5F4F0] bg-[#1f1e22] hover:bg-[#2a2a2e] border border-[#2a2a2e] rounded-lg transition-colors cursor-pointer">
+          Cancelar
+        </button>
+        <button th:attr="hx-post=@{/dashboard/products/delete-product/{id}/soft(id=${product.id})}"
+          hx-target="#products-container" hx-swap="outerHTML"
+          hx-on::after-request="document.getElementById('modal-container').innerHTML = ''"
+          class="px-4 py-2 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer">
+          Sí, eliminar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div th:fragment="delete-variant-modal"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div class="bg-[#161519] rounded-xl w-full max-w-md p-6 shadow-2xl relative">
+
+      <div class="flex items-center justify-between pb-4">
+        <h3 class="text-base font-semibold text-[#F5F4F0] flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400"></i>
+          Eliminar Variante
+        </h3>
+        <button type="button" onclick="document.getElementById('modal-container').innerHTML = ''"
+          class="text-[#777] hover:text-[#F5F4F0] cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div>
+        <p class="text-sm text-[#aaa]">
+          ¿Estás seguro de que querés eliminar la variante <strong class="text-[#F5F4F0]"
+            th:text="${variant.name}"></strong>? <br>
+        </p>
+        <p class="text-xs text-[#777] mt-1">
+          Esta acción se puede deshacer desde la Papelera.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4">
+        <button type="button" onclick="document.getElementById('modal-container').innerHTML = ''"
+          class="px-4 py-2 text-xs font-medium text-[#aaa] hover:text-[#F5F4F0] bg-[#1f1e22] hover:bg-[#2a2a2e] border border-[#2a2a2e] rounded-lg transition-colors cursor-pointer">
+          Cancelar
+        </button>
+        <button th:attr="hx-post=@{/dashboard/products/delete-variant/{id}/soft(id=${variant.id})}"
+          hx-target="#products-container" hx-swap="outerHTML"
+          hx-on::after-request="document.getElementById('modal-container').innerHTML = ''"
+          class="px-4 py-2 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer">
+          Sí, eliminar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+
+</html>

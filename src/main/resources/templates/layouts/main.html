@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${storeName != null ? storeName : 'App'}">App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style th:style="'--color-accent: ' + ${accentColor != null ? accentColor : '#F697BC'} + ';'">
+    :root {
+      --bg-main: #0c0b0d;
+      --bg-card: #161519;
+      --bg-input: #1f1e22;
+      --border-color: #2a2a2e;
+      --text-primary: #F5F4F0;
+      --text-secondary: #999999;
+    }
+
+    body.light-mode {
+      --bg-main: #f4f4f5;
+      --bg-card: #ffffff;
+      --bg-input: #e4e4e7;
+      --border-color: #d4d4d8;
+      --text-primary: #18181b;
+      --text-secondary: #71717a;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: 'var(--color-accent)',
+            main: 'var(--bg-main)',
+            card: 'var(--bg-card)',
+            input: 'var(--bg-input)',
+            border: 'var(--border-color)',
+            primary: 'var(--text-primary)',
+            secondary: 'var(--text-secondary)'
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@latest/bundled/lenis.js"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.0"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+    });
+
+    // lenis
+    const lenis = new Lenis();
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+
+    requestAnimationFrame(raf);
+  </script>
+</head>
+
+<body class="min-h-screen selection:bg-[var(--color-accent)]/20 selection:text-[var(--color-accent)] flex flex-col"
+  th:classappend="${themeMode == 'LIGHT' ? 'bg-gray-100 text-gray-900' : 'bg-[#0c0b0d] text-[#F5F4F0]'}">
+
+  <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+  <main class="flex-1">
+    <div layout:fragment="content"></div>
+  </main>
+
+</body>
+
+</html>
